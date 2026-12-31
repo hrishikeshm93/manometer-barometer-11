@@ -1,0 +1,317 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Barometer and manometer 3D lab</title>
+<meta name="claude:search" content="Interactive 3D physics simulation of a mercury barometer and an open-tube manometer for NCERT Class 11 Mechanical Properties of Fluids. Teachers change pressure, liquid and tilt and see the column height, live equations and guided lesson steps. By Hrishikesh M, PGT Physics.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: header + tabs, large 3D stage beside a control column; stacks on phones */
+:root{--bg:#eef4fb;--panel:#fff;--ink:#14233b;--mute:#53627c;--line:#d5e0ee;--a:#1667d9;--b:#e0562b;--g:#0c8a6a;--warn:#a85a00;--sky1:#dcecff;--sky2:#f8fbff;--chip:#eaf1fb;
+--head:"Space Grotesk",system-ui,sans-serif;--body:Inter,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1524;--panel:#152036;--ink:#e8eefb;--mute:#a4b3cf;--line:#2a3a59;--a:#5ea2ff;--b:#ff8a5e;--g:#3fd0a8;--warn:#ffc061;--sky1:#14233f;--sky2:#0f1a2e;--chip:#1d2b47;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1524;--panel:#152036;--ink:#e8eefb;--mute:#a4b3cf;--line:#2a3a59;--a:#5ea2ff;--b:#ff8a5e;--g:#3fd0a8;--warn:#ffc061;--sky1:#14233f;--sky2:#0f1a2e;--chip:#1d2b47;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+*{box-sizing:border-box}
+.wrap{max-width:1400px;margin:0 auto;padding-block:14px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:flex-end;justify-content:space-between}
+h1{font:700 1.6rem/1.2 var(--head);margin:0}
+.sub{color:var(--mute);margin:0}
+.credit{font:600 .95rem var(--head);background:var(--chip);border:1px solid var(--line);padding:6px 12px;border-radius:20px}
+nav{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+button,select{font:600 .9rem var(--body);color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+nav button{font:700 1.05rem var(--head);padding:10px 20px}
+nav button[aria-selected="true"],button[aria-pressed="true"]{background:var(--a);border-color:var(--a);color:var(--panel)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:14px;align-items:start}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;height:min(76vh,700px);min-height:440px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2))}
+.stage canvas{display:block;touch-action:none;cursor:grab}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:700 .85rem var(--head);background:var(--panel);border:2px solid var(--line);border-radius:6px;padding:1px 7px}
+.lb.pt{border-color:var(--b);color:var(--b);font-size:1rem}
+.lb.h{border-color:var(--g);color:var(--g);font-size:1.05rem}
+.lb.p{border-color:var(--a);color:var(--a)}
+.lb.t{border:0;background:none;color:var(--mute);font-size:.75rem;padding:0}
+.tools{position:absolute;left:8px;bottom:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap}
+.hint{position:absolute;top:8px;left:10px;color:var(--mute);font-size:.78rem;margin:0}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+h2{font:700 1rem var(--head);margin:0 0 8px}
+label{display:block;font-weight:600;margin:8px 0 2px}
+label output{float:right;color:var(--a);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--a)}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.row button{font-size:.8rem;padding:5px 9px}
+.big{font:700 2.1rem var(--head);color:var(--g);font-variant-numeric:tabular-nums;line-height:1.15}
+.eq{font:600 .98rem var(--head);margin:6px 0 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.note{color:var(--warn);font-weight:600;margin:6px 0 0}
+.note:empty{display:none}
+.hide .secret{filter:blur(8px);user-select:none}
+.stepnav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+summary{cursor:pointer;font-weight:600;margin-top:6px}
+details p{margin:4px 0 0;color:var(--mute)}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap">
+<div class="wrap">
+<header>
+ <div><h1>Measuring pressure: barometer and manometer</h1><p class="sub">Class 11 Physics · NCERT · Mechanical Properties of Fluids</p></div>
+ <div class="credit">Created by Hrishikesh M (PGT Physics)</div>
+</header>
+<nav role="tablist">
+ <button role="tab" id="tab-barometer">Mercury barometer</button>
+ <button role="tab" id="tab-manometer">Open tube manometer</button>
+</nav>
+<div class="main">
+ <div class="stage" id="stage">
+  <div id="labels"></div>
+  <p class="hint">Drag to rotate · scroll or pinch to zoom</p>
+  <div class="tools">
+   <button id="front">Front view</button><button id="angle">3D view</button>
+   <button id="pts" aria-pressed="true">Points and h</button><button id="arr" aria-pressed="true">Pressure arrows</button>
+   <button id="predict" aria-pressed="false">Predict mode</button><button id="full">Full screen</button>
+  </div>
+ </div>
+ <aside>
+  <section class="box" id="ctl-barometer">
+   <h2>Controls</h2>
+   <label for="pa">Atmospheric pressure <output id="paO"></output></label>
+   <input type="range" id="pa" min="30" max="108" step="0.1" value="101.3">
+   <div class="row"><button data-pa="101.3">Sea level</button><button data-pa="98">Before a storm</button><button data-pa="83.5">Hill station, 1600 m</button><button data-pa="33.7">Everest summit</button></div>
+   <label for="tilt">Tilt the tube <output id="tiltO"></output></label>
+   <input type="range" id="tilt" min="0" max="55" value="0">
+   <label for="bore">Tube width <output id="boreO"></output></label>
+   <input type="range" id="bore" min="0.6" max="1.6" step="0.1" value="1">
+   <div class="row"><button id="hg" aria-pressed="true">Mercury</button><button id="water" aria-pressed="false">Water</button><button id="leak" aria-pressed="false">Let air into the top</button></div>
+  </section>
+  <section class="box" id="ctl-manometer">
+   <h2>Controls</h2>
+   <label for="pg">Gas gauge pressure, P − Pₐ <output id="pgO"></output></label>
+   <input type="range" id="pg" min="-4" max="4" step="0.1" value="2">
+   <div class="row"><button id="small" aria-pressed="true">Small range ±4 kPa</button><button id="large" aria-pressed="false">Large range ±40 kPa</button></div>
+   <label for="liq">Manometer liquid</label>
+   <select id="liq"><option value="800">Oil (ρ = 800 kg/m³)</option><option value="1000" selected>Water (ρ = 1000 kg/m³)</option><option value="13600">Mercury (ρ = 13600 kg/m³)</option></select>
+   <div class="row"><button data-pg="0">Both ends open</button><button data-pg="2">Pump gas in</button><button data-pg="-2">Pull gas out</button></div>
+  </section>
+  <section class="box" id="read">
+   <h2 id="rTitle"></h2>
+   <div class="big secret" id="rBig"></div>
+   <p class="eq" id="rEq1"></p><p class="eq secret" id="rEq2"></p><p class="eq secret" id="rEq3"></p>
+   <p class="note" id="rNote" role="status"></p>
+  </section>
+  <section class="box">
+   <h2 id="sTitle"></h2><div id="sText"></div>
+   <div class="stepnav"><button id="prev">Previous</button><span id="sNum"></span><button id="next">Next</button></div>
+  </section>
+  <section class="box"><h2>Ask the class</h2><div id="quiz"></div></section>
+ </aside>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), G=9.8, PA=101.3;
+const S={tab:'barometer',pa:101.3,tilt:0,bore:1,rho:13600,leak:false,pg:2,mrho:1000,pts:true,arr:true,predict:false,step:{barometer:0,manometer:0}};
+const stage=$('stage');
+let R;
+try{R=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){stage.innerHTML='<p style="padding:40px">3D view needs WebGL. Please open this page in an up-to-date browser with hardware acceleration on.</p>';}
+if(R){R.setPixelRatio(Math.min(devicePixelRatio,2));R.localClippingEnabled=true;stage.prepend(R.domElement);}
+const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(35,1,.1,200);
+scene.add(new THREE.HemisphereLight(0xffffff,0x445577,.85));
+const sun=new THREE.DirectionalLight(0xffffff,.7);sun.position.set(6,12,10);scene.add(sun);
+const V=(x,y,z=0)=>new THREE.Vector3(x,y,z);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.4,metalness:.1},o));
+const glass=mat(0x8fc4ff,{transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide,roughness:.05});
+function mesh(g,m,p,x=0,y=0,z=0){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o;}
+const cyl=(r,h,open)=>new THREE.CylinderGeometry(r,r,h,32,1,!!open);
+function arrow(p,color){const g=new THREE.Group(),m=mat(color);
+ const s=mesh(cyl(.07,1),m,g),h=mesh(new THREE.ConeGeometry(.2,.4,20),m,g);p.add(g);
+ g.set=(tip,len)=>{ /* points downward, tip at given point */ g.position.copy(tip);h.rotation.x=Math.PI;h.position.y=.2;const l=Math.max(len-.4,.01);s.scale.y=l;s.position.y=.4+l/2;};return g;}
+function rod(p,color){const m=mesh(cyl(.04,1),mat(color),p);m.set=(a,b)=>{const d=b.clone().sub(a),l=d.length();m.visible=l>.02;m.scale.y=Math.max(l,.001);m.position.copy(a).addScaledVector(d,.5);if(l>.02)m.quaternion.setFromUnitVectors(V(0,1),d.normalize());};return m;}
+const dot=(p)=>mesh(new THREE.SphereGeometry(.16,20,20),mat(0xe0562b,{emissive:0x551800}),p);
+const labels=[];
+function label(tab,cls,text){const e=document.createElement('div');e.className='lb '+cls;e.innerHTML=text;$('labels').appendChild(e);const l={tab,el:e,pos:V(0,0),cls,on:true};labels.push(l);return l;}
+
+/* ---------- barometer ---------- 1 unit = 10 cm for mercury */
+const bar=new THREE.Group();scene.add(bar);
+const hgMat=mat(0xd3dbe6,{metalness:.35,roughness:.25});
+mesh(cyl(3.6,1.8,true),glass,bar,0,-.6);
+mesh(cyl(3.62,.2),mat(0x8a5a33),bar,0,-1.65);
+const trough=mesh(cyl(3.55,1.5),hgMat,bar,0,-.77);
+const tube=new THREE.Group();bar.add(tube);
+const tglass=mesh(cyl(.5,11,true),glass,tube,0,4.5);
+const tend=mesh(new THREE.SphereGeometry(.5,32,16,0,Math.PI*2,0,Math.PI/2),glass,tube,0,10);
+const clip=new THREE.Plane(V(0,-1),7.6);
+const colMat=hgMat.clone();colMat.clippingPlanes=[clip];colMat.side=THREE.DoubleSide;
+const column=mesh(cyl(.42,11),colMat,tube,0,4.5);
+const cap=mesh(new THREE.CircleGeometry(.42,32),hgMat,bar);cap.rotation.x=-Math.PI/2;
+const ruler=new THREE.Group();bar.add(ruler);
+mesh(new THREE.BoxGeometry(.5,10,.12),mat(0xf2c94c),ruler,4.3,5);
+const ticks=[];
+for(let i=0;i<=20;i++){mesh(new THREE.BoxGeometry(i%2?.2:.35,.04,.14),mat(0x3b2f0b),ruler,4.3,i/2,.02);if(!(i%2)){const l=label('barometer','t','');l.pos.set(4.95,i/2,0);ticks.push(l);}}
+const bPts=new THREE.Group();bar.add(bPts);
+const dA=dot(bPts),dB=dot(bPts),dC=dot(bPts);
+const hRod=rod(bPts,0x0c8a6a),hTop=rod(bPts,0x0c8a6a),hBot=rod(bPts,0x0c8a6a);
+const lA=label('barometer','pt','A'),lB=label('barometer','pt','B'),lC=label('barometer','pt','C'),lH=label('barometer','h',''),
+ lV=label('barometer','p',''),lPa=label('barometer','p','Pₐ pushes down');
+const bArr=new THREE.Group();bar.add(bArr);
+const bArrows=[[-2.6,0],[-1.6,1.6],[1.4,1.7],[2.7,0],[-1.6,-1.6],[1.4,-1.7]].map(p=>({a:arrow(bArr,0x1667d9),p}));
+const leakAir=new THREE.Group();tube.add(leakAir);
+for(let i=0;i<36;i++)mesh(new THREE.SphereGeometry(.07,8,8),mat(0x3b8cff),leakAir,(Math.random()-.5)*.6,.3+i*.27,(Math.random()-.5)*.6);
+
+/* ---------- manometer ---------- 1 unit = 10 cm */
+const man=new THREE.Group();scene.add(man);
+const liqMat=mat(0x2a9df4);
+function halfTorus(r,m){const t=mesh(new THREE.TorusGeometry(2,r,20,60,Math.PI),m,man);t.rotation.z=Math.PI;return t;}
+halfTorus(.42,liqMat);halfTorus(.5,glass);
+const colL=mesh(cyl(.42,1),liqMat,man,-2),colR=mesh(cyl(.42,1),liqMat,man,2);
+mesh(cyl(.5,8.6,true),glass,man,-2,4.3);mesh(cyl(.5,8.4,true),glass,man,2,4.2);
+const neck=mesh(cyl(.5,2.4,true),glass,man,-3.2,8.6);neck.rotation.z=Math.PI/2;
+mesh(new THREE.SphereGeometry(.5,24,24),glass,man,-2,8.6);
+const BC=V(-5.7,8.6);
+mesh(new THREE.SphereGeometry(1.7,40,32),glass,man,BC.x,BC.y);
+mesh(new THREE.BoxGeometry(7,.25,3),mat(0x8a5a33),man,0,-2.7);
+mesh(new THREE.BoxGeometry(.4,11,.25),mat(0x8a5a33),man,0,2.8,-.8);
+const gas=[];
+for(let i=0;i<170;i++){const m=mesh(new THREE.SphereGeometry(.09,8,8),mat(0xff7a3d,{emissive:0x401000}),man);
+ const u=V(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize();
+ gas.push({m,p:u.multiplyScalar(1.45*Math.cbrt(Math.random())),v:V(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(1.6)});}
+const mPts=new THREE.Group();man.add(mPts);
+const mA=dot(mPts),mB=dot(mPts),lvl=rod(mPts,0xe0562b),mRod=rod(mPts,0x0c8a6a),mTop=rod(mPts,0x0c8a6a),mBot=rod(mPts,0x0c8a6a);
+const qA=label('manometer','pt','A'),qB=label('manometer','pt','B'),qH=label('manometer','h',''),qG=label('manometer','p','Gas at pressure P'),qO=label('manometer','p','Open end: Pₐ');
+qG.pos.set(-5.7,11,0);qO.pos.set(2,11.2,0);
+const mArr=new THREE.Group();man.add(mArr);
+const aGas=arrow(mArr,0xe0562b),aAtm=arrow(mArr,0x1667d9);
+
+/* ---------- state to numbers ---------- */
+function baro(){const full=S.rho===13600?1:12, p=S.leak?0:S.pa*1000, h=p/(S.rho*G), c=Math.cos(S.tilt*Math.PI/180);
+ const vmax=full*c, filled=h>vmax+1e-9, hv=Math.min(h,vmax);return{full,h,hv,len:hv/c,filled,k:10/full};}
+function mano(){const h=S.pg*1000/(S.mrho*G), off=Math.abs(h)>0.7;return{h,off,hs:Math.max(-.7,Math.min(.7,h))};}
+const fmtH=m=>Math.abs(m)>=1?m.toFixed(2)+' m':(m*100).toFixed(1)+' cm';
+
+function readout(){
+ $('paO').textContent=S.pa.toFixed(1)+' kPa';$('tiltO').textContent=S.tilt+'°';$('boreO').textContent=S.bore.toFixed(1)+'×';
+ $('pgO').textContent=(S.pg>0?'+':'')+S.pg.toFixed(1)+' kPa';
+ let note='';
+ if(S.tab==='barometer'){const b=baro(),mm=S.pa*1000/(13600*G)*1000;
+  $('rTitle').textContent='Vertical height of the column, h';
+  $('rBig').textContent=fmtH(b.hv);
+  $('rEq1').textContent='Pₐ = ρgh (pressure at B = pressure at C)';
+  $('rEq2').textContent=S.leak?'With air above the liquid: Pₐ = P(trapped air) + ρgh':'h = '+Math.round(S.pa*1000)+' ÷ ('+S.rho+' × 9.8) = '+fmtH(b.h);
+  $('rEq3').textContent='Pₐ = '+S.pa.toFixed(1)+' kPa = '+(S.pa/101.325).toFixed(2)+' atm = '+(S.pa*10).toFixed(0)+' mbar ≈ '+mm.toFixed(0)+' mm of Hg (torr)';
+  if(S.leak)note='Air now presses on both surfaces equally, so the column falls to the trough level. This is no longer a barometer.';
+  else if(b.filled)note='The liquid fills the whole tube. It could rise to '+fmtH(b.h)+', but the tube top is only '+fmtH(b.hv)+' high, so the closed end pushes down on the liquid.';
+  else if(S.tilt>0)note='Length of liquid along the tube = h / cos θ = '+fmtH(b.len)+'. The vertical height has not changed.';
+  if(S.rho===1000)note+=' Water barometer: the tube is redrawn 12 m tall, so the scale has changed.';
+  ticks.forEach((t,i)=>t.el.textContent=S.rho===13600?i*10+' cm':(i*1.2).toFixed(1)+' m');
+  lH.el.innerHTML='h = '+(S.predict?'?':fmtH(b.hv));
+  lV.el.textContent=S.leak?'Air in the tube':b.filled?'No vacuum left':'Vacuum, P ≈ 0';
+ }else{const m=mano(),abs=PA+S.pg;
+  $('rTitle').textContent='Level difference between the arms, h';
+  $('rBig').textContent=m.off?'Off scale':fmtH(Math.abs(m.h));
+  $('rEq1').textContent=S.pg<0?'Pₐ = P + ρgh, so P − Pₐ = −ρgh':'P = Pₐ + ρgh (pressure at A = pressure at B)';
+  $('rEq2').textContent='h = |P − Pₐ| / ρg = '+Math.abs(S.pg*1000).toFixed(0)+' ÷ ('+S.mrho+' × 9.8) = '+fmtH(Math.abs(m.h));
+  $('rEq3').textContent='Gauge: '+S.pg.toFixed(1)+' kPa · Absolute P = 101.3 '+(S.pg<0?'− ':'+ ')+Math.abs(S.pg).toFixed(1)+' = '+abs.toFixed(1)+' kPa';
+  if(m.off)note='This liquid needs h = '+fmtH(Math.abs(m.h))+', more than the tube can show (70 cm). The liquid would be driven out. Use a denser liquid.';
+  else if(S.pg<0)note='Gas pressure is below atmospheric, so the level is higher on the bulb side.';
+  qH.el.innerHTML='h = '+(S.predict?'?':m.off?'off scale':fmtH(Math.abs(m.h)));
+ }
+ $('rNote').textContent=note;$('read').classList.toggle('hide',S.predict);
+}
+
+/* ---------- lesson steps ---------- */
+const STEPS={barometer:[
+ ['The apparatus','A long glass tube closed at one end is filled with mercury and inverted into a trough of mercury.',{pa:101.3,tilt:0,rho:13600,leak:false}],
+ ['Why does mercury stay up?','Air pushes down on the open mercury surface (C). The mercury passes this pressure to B, inside the tube at the same level.',{pa:101.3,tilt:0,rho:13600,leak:false}],
+ ['The space above','The mercury falls until its weight per unit area equals Pₐ. The space left above is almost a vacuum (only a little mercury vapour), so P at A ≈ 0.',{pa:101.3,tilt:0,rho:13600,leak:false}],
+ ['The result','P at B = P at A + ρgh. So Pₐ = ρgh. At sea level h is about 76 cm, which is 1 atm.',{pa:101.3,tilt:0,rho:13600,leak:false}],
+ ['Tilt and width','Tilt the tube or change its width. The vertical height h stays the same. (Capillary effects are neglected.)',{pa:101.3,tilt:30,rho:13600,leak:false}],
+ ['Weather and altitude','Less air pressure gives a shorter column. A fall of 10 mm of Hg or more is a sign of an approaching storm.',{pa:98,tilt:0,rho:13600,leak:false}],
+ ['Why not water?','Water is 13.6 times less dense than mercury, so the column must be 13.6 times taller: about 10.3 m.',{pa:101.3,tilt:0,rho:1000,leak:false}]],
+manometer:[
+ ['The apparatus','A U-tube holds a liquid. One end is open to the air and the other is joined to the system whose pressure we want.',{pg:0,mrho:1000}],
+ ['Both sides at Pₐ','When both sides are at atmospheric pressure, the two levels are equal and h = 0.',{pg:0,mrho:1000}],
+ ['Gas pressure above Pₐ','The gas pushes the liquid down on its side and up on the open side.',{pg:2,mrho:1000}],
+ ['Compare A and B','A and B are at the same level in the same liquid, so their pressures are equal: P = Pₐ + ρgh.',{pg:2,mrho:1000}],
+ ['Gauge pressure','P − Pₐ = ρgh is the gauge pressure. It is proportional to the manometer height h.',{pg:3.5,mrho:1000}],
+ ['Choosing the liquid','Oil gives a large h for a small pressure difference, so it is sensitive. Mercury gives a small h, so it can measure large differences.',{pg:3.5,mrho:13600}],
+ ['Below atmospheric','Pull gas out. The open-side level drops and P = Pₐ − ρgh.',{pg:-2.5,mrho:1000}]]};
+const QUIZ={barometer:[['The tube is tilted by 30°. Does h change?','No. h is the vertical height. Only the length of mercury in the tube increases.'],['How high would the column be where Pₐ is half of 1 atm?','Half of 76 cm, which is 38 cm.'],['What happens if a pin hole is made at the top?','Air enters, and the mercury falls to the level in the trough.']],
+manometer:[['Mercury levels differ by 10 cm. Find the gauge pressure.','ρgh = 13600 × 9.8 × 0.10 ≈ 1.33 × 10⁴ Pa.'],['Does a wider tube change h?','No. h depends only on the pressure difference, ρ and g.'],['Why is oil used for small pressure differences?','Its low density gives a larger, easier to read h.']]};
+
+function sync(){ $('pa').value=S.pa;$('tilt').value=S.tilt;$('bore').value=S.bore;$('pg').value=S.pg;$('liq').value=S.mrho;
+ [['hg',S.rho===13600],['water',S.rho===1000],['leak',S.leak]].forEach(([i,v])=>$(i).setAttribute('aria-pressed',v));readout();}
+function range(big){const v=big?40:4;$('pg').min=-v;$('pg').max=v;$('pg').step=big?1:.1;$('small').setAttribute('aria-pressed',!big);$('large').setAttribute('aria-pressed',big);S.pg=Math.max(-v,Math.min(v,S.pg));}
+function showStep(apply){const i=S.step[S.tab],s=STEPS[S.tab][i];$('sTitle').textContent='Lesson: '+s[0];$('sText').textContent=s[1];$('sNum').textContent=(i+1)+' of '+STEPS[S.tab].length;
+ $('prev').disabled=i===0;$('next').disabled=i===STEPS[S.tab].length-1;if(apply){if(S.tab==='manometer')range(false);Object.assign(S,s[2]);}sync();}
+
+/* ---------- camera ---------- */
+const VIEW={barometer:{t:V(.4,4.1),d:26,w:11},manometer:{t:V(-1.6,3.6),d:28,w:13}};
+let th=.35,ph=1.42,zoom=1;
+function placeCam(){const v=VIEW[S.tab],t=Math.tan(cam.fov*Math.PI/360),d=Math.max(v.d,(v.w/2+.8)/(t*cam.aspect))*zoom;
+ cam.position.set(v.t.x+d*Math.sin(ph)*Math.sin(th),v.t.y+d*Math.cos(ph),d*Math.sin(ph)*Math.cos(th));cam.lookAt(v.t);}
+function resize(){if(!R)return;const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(stage);
+if(R){const c=R.domElement,P=new Map();let pinch=0;
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);};
+ c.onpointerup=c.onpointercancel=e=>{P.delete(e.pointerId);pinch=0;};
+ c.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];P.set(e.pointerId,n);
+  if(P.size===1){th-=(n[0]-o[0])*.007;ph=Math.max(.5,Math.min(1.65,ph-(n[1]-o[1])*.007));}
+  else{const [a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom=Math.max(.5,Math.min(1.8,zoom*pinch/d));pinch=d;}};
+ c.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.5,Math.min(1.8,zoom*(e.deltaY>0?1.08:.93)));},{passive:false});}
+
+/* ---------- wiring ---------- */
+function setTab(t){S.tab=t;['barometer','manometer'].forEach(n=>{$('tab-'+n).setAttribute('aria-selected',n===t);$('ctl-'+n).hidden=n!==t;});
+ bar.visible=t==='barometer';man.visible=t==='manometer';zoom=1;
+ $('quiz').innerHTML=QUIZ[t].map(q=>'<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>').join('');showStep(false);}
+['barometer','manometer'].forEach(n=>$('tab-'+n).onclick=()=>{setTab(n);try{history.replaceState(null,'','#'+n)}catch(e){}});
+addEventListener('hashchange',()=>setTab(location.hash==='#manometer'?'manometer':'barometer'));
+['pa','tilt','bore','pg'].forEach(k=>$(k).oninput=e=>{S[k]=+e.target.value;readout();});
+$('liq').onchange=e=>{S.mrho=+e.target.value;readout();};
+document.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{S.pa=+b.dataset.pa;sync();});
+document.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{S.pg=+b.dataset.pg*(+$('pg').max/4);sync();});
+$('small').onclick=()=>{range(false);sync();};$('large').onclick=()=>{range(true);sync();};
+$('hg').onclick=()=>{S.rho=13600;sync();};$('water').onclick=()=>{S.rho=1000;sync();};$('leak').onclick=()=>{S.leak=!S.leak;sync();};
+[['pts','pts'],['arr','arr'],['predict','predict']].forEach(([i,k])=>$(i).onclick=()=>{S[k]=!S[k];$(i).setAttribute('aria-pressed',S[k]);readout();});
+$('front').onclick=()=>{th=0;ph=Math.PI/2;zoom=1;};$('angle').onclick=()=>{th=.5;ph=1.3;zoom=1;};
+$('full').onclick=()=>{const el=document.documentElement;try{const p=document.fullscreenElement?document.exitFullscreen():el.requestFullscreen();p&&p.catch(()=>{});}catch(e){}};
+$('prev').onclick=()=>{S.step[S.tab]--;showStep(true);};$('next').onclick=()=>{S.step[S.tab]++;showStep(true);};
+
+/* ---------- animation ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur={hv:7.6,tilt:0,hm:0},last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const k=reduce?1:1-Math.exp(-dt*5);
+ const b=baro(),m=mano();
+ cur.hv+=(b.hv*b.k-cur.hv)*k;cur.tilt+=(S.tilt*Math.PI/180-cur.tilt)*k;cur.hm+=(m.hs*10-cur.hm)*k;
+ if(S.tab==='barometer'){
+  const a=cur.tilt,hv=Math.max(0,Math.min(cur.hv,10*Math.cos(a))),x=-hv*Math.tan(a),r=S.bore;
+  tube.rotation.z=a;[tglass,tend,column,leakAir].forEach(o=>o.scale.set(r,1,r));tend.scale.y=r;
+  clip.constant=hv+.001;colMat.color.set(S.rho===13600?0xd3dbe6:0x2a9df4);colMat.metalness=S.rho===13600?.35:.05;
+  trough.material=S.rho===13600?hgMat:liqWater;cap.material=trough.material;
+  cap.position.set(x,hv,0);cap.scale.set(r/Math.cos(a),r,1);
+  leakAir.visible=S.leak;
+  dA.position.set(x,hv,.45*r);dB.position.set(0,0,.45*r);dC.position.set(2.2,.02,.6);
+  const hx=1.6;hRod.set(V(hx,0),V(hx,hv));hTop.set(V(x,hv),V(hx+.3,hv));hBot.set(V(0,.02),V(2.6,.02));
+  lA.pos.set(x-.9,hv+.15,0);lB.pos.set(-.9,.45,.5);lC.pos.set(2.5,.45,.8);lH.pos.set(hx+1,Math.max(hv/2,1.1),0);
+  lV.pos.set(-10*Math.sin(a)-2,10*Math.cos(a)+.7,0);lPa.pos.set(-3,2.9,0);
+  const len=.4+S.pa/101.3*1.5;bArrows.forEach(o=>o.a.set(V(o.p[0],.05,o.p[1]),len));
+ }else{
+  const h=cur.hm,yL=4-h/2,yR=4+h/2,low=Math.min(yL,yR),high=Math.max(yL,yR);
+  [[colL,yL],[colR,yR]].forEach(([c,y])=>{c.scale.y=Math.max(y,.01);c.position.y=y/2;});
+  liqMat.color.set(S.mrho===13600?0xc3ccd9:S.mrho===800?0xf0a31f:0x2a9df4);liqMat.metalness=S.mrho===13600?.35:.05;
+  mA.position.set(-2,low,.48);mB.position.set(2,low,.48);lvl.set(V(-2,low,.48),V(3.6,low,.48));
+  mRod.set(V(3.3,low,.48),V(3.3,high,.48));mTop.set(V(2,high,.48),V(3.6,high,.48));mBot.set(V(3,low,.48),V(3.6,low,.48));
+  qA.pos.set(-2.9,low,.5);qB.pos.set(1.15,low-.5,.5);qH.pos.set(4.7,(low+high)/2,.5);
+  const n=Math.round(90*(PA+S.pg)/PA);
+  gas.forEach((g,i)=>{g.m.visible=i<n;if(!reduce){g.p.addScaledVector(g.v,dt);if(g.p.length()>1.55){const u=g.p.clone().normalize();g.v.reflect(u);g.p.setLength(1.55);}}g.m.position.copy(BC).add(g.p);});
+  const al=x=>Math.max(.6,1.5+x/(Math.abs(+$('pg').max))*.8);
+  aGas.set(V(-2,yL+.05),al(S.pg));aAtm.set(V(2,yR+.05),al(0));
+ }
+ bPts.visible=mPts.visible=S.pts;bArr.visible=mArr.visible=S.arr;
+ placeCam();if(R)R.render(scene,cam);
+ const w=stage.clientWidth,ht=stage.clientHeight;
+ labels.forEach(l=>{let show=l.tab===S.tab&&!!R;
+  if(l.cls==='pt'||l.cls==='h')show=show&&S.pts;if(l===lPa||l===qO)show=show&&S.arr;
+  l.el.hidden=!show;if(show){const p=l.pos.clone().project(cam);l.el.style.left=(p.x+1)*w/2+'px';l.el.style.top=(1-p.y)*ht/2+'px';}});
+ requestAnimationFrame(frame);}
+const liqWater=mat(0x2a9df4);
+resize();setTab(location.hash==='#manometer'?'manometer':'barometer');requestAnimationFrame(frame);
+</script>
+
+</body></html>
